@@ -17,11 +17,11 @@ Usage
 #include "glicko.h"
 
 glicko::Glicko<int> system{0.06, 0.5};  // default volatility, system constant tau
-system.CreatePlayer(1);                 // 1500 ± 350
-system.CreatePlayer(2, 1400, 30, 0.06); // own rating, deviation and volatility
-system.AddGame(1, 2, glicko::GameResult::Player1);
-system.ComputeRatings();                // ends the rating period
-double rating = system.GetRating(1);
+system.createPlayer(1);                 // 1500 ± 350
+system.createPlayer(2, 1400, 30, 0.06); // own rating, deviation and volatility
+system.addGame(1, 2, glicko::GameResult::Player1);
+system.computeRatings();                // ends the rating period
+double rating = system.getRating(1);
 ```
 
 The player ID type is a template parameter: any copyable type with
@@ -34,7 +34,7 @@ a negative rating deviation.
 Glickman calls a tau between 0.3 and 1.2 reasonable [2]. With a large tau and
 very improbable results, the algorithm itself can drive a player's
 volatility to huge values within a few rating periods (in tests up to
-10^7), until the computation yields no finite numbers. `ComputeRatings()`
+10^7), until the computation yields no finite numbers. `computeRatings()`
 then throws, changes no player and keeps the games of the period.
 
 Players can also raise their volatility on purpose by alternating very

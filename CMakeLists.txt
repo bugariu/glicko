@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.28...4.2)
 
 project(
     glicko
-    VERSION 0.3.2
+    VERSION 0.4.0
     DESCRIPTION "Header-only implementation of the Glicko-2 rating system"
     LANGUAGES CXX)
 

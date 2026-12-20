@@ -90,7 +90,7 @@ public:
      *
      * @return File name where the exception occurred.
      */
-    [[nodiscard]] std::string GetFileName() const
+    [[nodiscard]] std::string getFileName() const
     {
         return m_FileName;
     }
@@ -100,7 +100,7 @@ public:
      *
      * @return Line where the exception occurred.
      */
-    [[nodiscard]] int GetLine() const
+    [[nodiscard]] int getLine() const
     {
         return m_Line;
     }
@@ -131,11 +131,11 @@ enum class GameResult
  * Typical use:
  * @code
  * glicko::Glicko<int> system{0.06, 0.5};
- * system.CreatePlayer(1);
- * system.CreatePlayer(2);
- * system.AddGame(1, 2, glicko::GameResult::Player1);
- * system.ComputeRatings();
- * double rating = system.GetRating(1);
+ * system.createPlayer(1);
+ * system.createPlayer(2);
+ * system.addGame(1, 2, glicko::GameResult::Player1);
+ * system.computeRatings();
+ * double rating = system.getRating(1);
  * @endcode
  *
  * @tparam  IDTYPE  Type of the player IDs; needs to be copyable, ordered by @c operator< and
@@ -169,7 +169,7 @@ private:
          *
          * @return ID of player 1.
          */
-        [[nodiscard]] const IDTYPE &GetPlayer1ID() const
+        [[nodiscard]] const IDTYPE &getPlayer1ID() const
         {
             return m_Player1;
         }
@@ -179,7 +179,7 @@ private:
          *
          * @return ID of player 2.
          */
-        [[nodiscard]] const IDTYPE &GetPlayer2ID() const
+        [[nodiscard]] const IDTYPE &getPlayer2ID() const
         {
             return m_Player2;
         }
@@ -189,7 +189,7 @@ private:
          *
          * @return Game result.
          */
-        [[nodiscard]] GameResult GetResult() const
+        [[nodiscard]] GameResult getResult() const
         {
             return m_Result;
         }
@@ -215,7 +215,7 @@ private:
      *
      * Holds a rating, a rating deviation and a rating volatility, each as a
      * current and a new value. The new values replace the current ones when
-     * AdoptNewValues() is called, so that all players of a rating period are
+     * adoptNewValues() is called, so that all players of a rating period are
      * computed from the same current values.
      * @attention Rating and deviation are on the Glicko-2 scale.
      */
@@ -244,7 +244,7 @@ private:
          *
          * @return Current rating (Glicko-2 scale).
          */
-        [[nodiscard]] double GetRating() const
+        [[nodiscard]] double getRating() const
         {
             return m_Rating;
         }
@@ -254,7 +254,7 @@ private:
          *
          * @return Current rating deviation (Glicko-2 scale).
          */
-        [[nodiscard]] double GetDeviation() const
+        [[nodiscard]] double getDeviation() const
         {
             return m_Deviation;
         }
@@ -264,7 +264,7 @@ private:
          *
          * @return Current rating volatility.
          */
-        [[nodiscard]] double GetVolatility() const
+        [[nodiscard]] double getVolatility() const
         {
             return m_Volatility;
         }
@@ -272,10 +272,10 @@ private:
         /**
          * @brief Set the new rating.
          *
-         * It becomes current when AdoptNewValues() is called.
+         * It becomes current when adoptNewValues() is called.
          * @param[in]   rating      New rating (Glicko-2 scale).
          */
-        void SetNewRating(double rating)
+        void setNewRating(double rating)
         {
             m_NewRating = rating;
         }
@@ -283,10 +283,10 @@ private:
         /**
          * @brief Set the new rating deviation.
          *
-         * It becomes current when AdoptNewValues() is called.
+         * It becomes current when adoptNewValues() is called.
          * @param[in]   deviation   New rating deviation (Glicko-2 scale).
          */
-        void SetNewDeviation(double deviation)
+        void setNewDeviation(double deviation)
         {
             m_NewDeviation = deviation;
         }
@@ -294,10 +294,10 @@ private:
         /**
          * @brief Set the new rating volatility.
          *
-         * It becomes current when AdoptNewValues() is called.
+         * It becomes current when adoptNewValues() is called.
          * @param[in]   volatility  New rating volatility.
          */
-        void SetNewVolatility(double volatility)
+        void setNewVolatility(double volatility)
         {
             m_NewVolatility = volatility;
         }
@@ -305,7 +305,7 @@ private:
         /**
          * @brief Make the new values the current ones.
          */
-        void AdoptNewValues()
+        void adoptNewValues()
         {
             m_Rating = m_NewRating;
             m_Deviation = m_NewDeviation;
@@ -315,7 +315,7 @@ private:
         /**
          * @brief Reset the new values to the current ones.
          */
-        void DiscardNewValues()
+        void discardNewValues()
         {
             m_NewRating = m_Rating;
             m_NewDeviation = m_Deviation;
@@ -327,7 +327,7 @@ private:
          *
          * @return False if any new value is infinite or NaN.
          */
-        [[nodiscard]] bool HasFiniteNewValues() const
+        [[nodiscard]] bool hasFiniteNewValues() const
         {
             return std::isfinite(m_NewRating) && std::isfinite(m_NewDeviation) && std::isfinite(m_NewVolatility);
         }
@@ -372,7 +372,7 @@ public:
      *
      * @return Version as "major.minor.patch".
      */
-    [[nodiscard]] static std::string GetVersion()
+    [[nodiscard]] static std::string getVersion()
     {
         return std::string{config::VERSION};
     }
@@ -385,9 +385,9 @@ public:
      * @param[in]   playerID    ID of the player.
      * @throws glicko::GlickoException if a player with this ID already exists.
      */
-    void CreatePlayer(const IDTYPE &playerID)
+    void createPlayer(const IDTYPE &playerID)
     {
-        CreatePlayer(playerID, config::INITIAL_RATING, config::INITIAL_DEVIATION, m_DefaultVolatility);
+        createPlayer(playerID, config::INITIAL_RATING, config::INITIAL_DEVIATION, m_DefaultVolatility);
     }
 
     /**
@@ -400,7 +400,7 @@ public:
      * @throws glicko::GlickoException if a player with this ID already exists, if
      *         @p initialDeviation is negative or if @p initialVolatility is not greater than 0.
      */
-    void CreatePlayer(const IDTYPE &playerID, double initialRating, double initialDeviation, double initialVolatility)
+    void createPlayer(const IDTYPE &playerID, double initialRating, double initialDeviation, double initialVolatility)
     {
         if(m_Players.contains(playerID))
         {
@@ -425,13 +425,13 @@ public:
      * @brief Remove a player.
      *
      * Games of the current rating period against this player are ignored by
-     * the next ComputeRatings().
+     * the next computeRatings().
      * @param[in]   playerID    ID of the player.
      * @throws glicko::GlickoException if no player with this ID exists.
      */
-    void RemovePlayer(const IDTYPE &playerID)
+    void removePlayer(const IDTYPE &playerID)
     {
-        m_Players.erase(FindPlayer(playerID));
+        m_Players.erase(findPlayer(playerID));
     }
 
     /**
@@ -441,9 +441,9 @@ public:
      * @return                  Rating (Glicko scale).
      * @throws glicko::GlickoException if no player with this ID exists.
      */
-    [[nodiscard]] double GetRating(const IDTYPE &playerID) const
+    [[nodiscard]] double getRating(const IDTYPE &playerID) const
     {
-        return config::GLICKO_CONSTANT * FindPlayer(playerID)->second.GetRating() + config::INITIAL_RATING;
+        return config::GLICKO_CONSTANT * findPlayer(playerID)->second.getRating() + config::INITIAL_RATING;
     }
 
     /**
@@ -453,9 +453,9 @@ public:
      * @return                  Rating deviation (Glicko scale).
      * @throws glicko::GlickoException if no player with this ID exists.
      */
-    [[nodiscard]] double GetDeviation(const IDTYPE &playerID) const
+    [[nodiscard]] double getDeviation(const IDTYPE &playerID) const
     {
-        return config::GLICKO_CONSTANT * FindPlayer(playerID)->second.GetDeviation();
+        return config::GLICKO_CONSTANT * findPlayer(playerID)->second.getDeviation();
     }
 
     /**
@@ -465,22 +465,22 @@ public:
      * @return                  Rating volatility.
      * @throws glicko::GlickoException if no player with this ID exists.
      */
-    [[nodiscard]] double GetVolatility(const IDTYPE &playerID) const
+    [[nodiscard]] double getVolatility(const IDTYPE &playerID) const
     {
-        return FindPlayer(playerID)->second.GetVolatility();
+        return findPlayer(playerID)->second.getVolatility();
     }
 
     /**
      * @brief Add a game to the current rating period.
      *
      * The players are not checked here: games of unknown players are ignored
-     * by ComputeRatings().
+     * by computeRatings().
      * @param[in]   playerID1   ID of player 1.
      * @param[in]   playerID2   ID of player 2.
      * @param[in]   result      Game result.
      * @throws glicko::GlickoException if both IDs are the same.
      */
-    void AddGame(const IDTYPE &playerID1, const IDTYPE &playerID2, GameResult result)
+    void addGame(const IDTYPE &playerID1, const IDTYPE &playerID2, GameResult result)
     {
         if(playerID1 == playerID2)
         {
@@ -503,17 +503,17 @@ public:
      * @attention The games of the rating period are deleted after a successful computation.
      * @throws glicko::GlickoException if any new value is not a finite number.
      */
-    void ComputeRatings()
+    void computeRatings()
     {
         for(auto &[playerID, player] : m_Players)
         {
-            const double phi = player.GetDeviation();
-            const double sigma = player.GetVolatility();
-            const std::vector<GameHelper> playedGames = CreateGameHelperList(playerID, player.GetRating());
+            const double phi = player.getDeviation();
+            const double sigma = player.getVolatility();
+            const std::vector<GameHelper> playedGames = createGameHelperList(playerID, player.getRating());
             if(playedGames.empty())
             {
                 // no games: only the deviation grows
-                player.SetNewDeviation(std::sqrt(phi * phi + sigma * sigma));
+                player.setNewDeviation(std::sqrt(phi * phi + sigma * sigma));
                 continue;
             }
             // steps 3 and 4: estimated variance v and improvement delta
@@ -565,23 +565,23 @@ public:
             // steps 6 and 7: new deviation and rating
             const double phiStarSquare = phi * phi + newSigma * newSigma;
             const double newPhi = 1 / std::sqrt(1 / phiStarSquare + 1 / v);
-            const double newMu = player.GetRating() + newPhi * newPhi * delta / v;
-            player.SetNewRating(newMu);
-            player.SetNewDeviation(newPhi);
-            player.SetNewVolatility(newSigma);
+            const double newMu = player.getRating() + newPhi * newPhi * delta / v;
+            player.setNewRating(newMu);
+            player.setNewDeviation(newPhi);
+            player.setNewVolatility(newSigma);
         }
-        if(!std::ranges::all_of(m_Players, [](const auto &entry) { return entry.second.HasFiniteNewValues(); }))
+        if(!std::ranges::all_of(m_Players, [](const auto &entry) { return entry.second.hasFiniteNewValues(); }))
         {
             // leave no stale new values behind for the next computation
             for(auto &[playerID, player] : m_Players)
             {
-                player.DiscardNewValues();
+                player.discardNewValues();
             }
             throw GlickoException{"Rating computation did not yield finite values; ratings are unchanged."};
         }
         for(auto &[playerID, player] : m_Players)
         {
-            player.AdoptNewValues();
+            player.adoptNewValues();
         }
         m_Games.clear();
     }
@@ -602,7 +602,7 @@ private:
      * @return                  Iterator to the player.
      * @throws glicko::GlickoException if no player with this ID exists.
      */
-    [[nodiscard]] typename PlayerMap::const_iterator FindPlayer(const IDTYPE &playerID) const
+    [[nodiscard]] typename PlayerMap::const_iterator findPlayer(const IDTYPE &playerID) const
     {
         auto it = m_Players.find(playerID);
         if(it == m_Players.end())
@@ -619,7 +619,7 @@ private:
      * @param[in]   isPlayer1   Whether the player was player 1 of the game.
      * @return                  config::SCORE_WIN, config::SCORE_DRAW or config::SCORE_LOSS.
      */
-    [[nodiscard]] static double Score(GameResult result, bool isPlayer1)
+    [[nodiscard]] static double score(GameResult result, bool isPlayer1)
     {
         if(result == GameResult::Draw)
         {
@@ -637,27 +637,27 @@ private:
      * @param[in]   playerRating    Current rating of the player (Glicko-2 scale).
      * @return                      One entry per game of the player in the current rating period.
      */
-    [[nodiscard]] std::vector<GameHelper> CreateGameHelperList(const IDTYPE &playerID, double playerRating) const
+    [[nodiscard]] std::vector<GameHelper> createGameHelperList(const IDTYPE &playerID, double playerRating) const
     {
         std::vector<GameHelper> result;
         for(const auto &game : m_Games)
         {
-            const bool isPlayer1 = (game.GetPlayer1ID() == playerID);
-            if(!isPlayer1 && !(game.GetPlayer2ID() == playerID))
+            const bool isPlayer1 = (game.getPlayer1ID() == playerID);
+            if(!isPlayer1 && !(game.getPlayer2ID() == playerID))
             {
                 continue;
             }
-            const auto it = m_Players.find(isPlayer1 ? game.GetPlayer2ID() : game.GetPlayer1ID());
+            const auto it = m_Players.find(isPlayer1 ? game.getPlayer2ID() : game.getPlayer1ID());
             if(it == m_Players.end())
             {
                 continue;
             }
             // step 3: g(phi_j) and E(mu, mu_j, phi_j)
-            const double mu = it->second.GetRating();
-            const double phi = it->second.GetDeviation();
+            const double mu = it->second.getRating();
+            const double phi = it->second.getDeviation();
             const double g = 1 / std::sqrt(1 + 3 * phi * phi / (std::numbers::pi * std::numbers::pi));
             const double E = 1 / (1 + std::exp(-g * (playerRating - mu)));
-            result.push_back({g, E, Score(game.GetResult(), isPlayer1)});
+            result.push_back({g, E, score(game.getResult(), isPlayer1)});
         }
         return result;
     }

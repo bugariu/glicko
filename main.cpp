@@ -39,12 +39,12 @@ constexpr std::array PLAYERS{1, 2, 3, 4};           ///< IDs of the demo players
  *
  * @param[in]   system  The rating system.
  */
-void PrintPlayers(const glicko::Glicko<int> &system)
+void printPlayers(const glicko::Glicko<int> &system)
 {
     for(const int id : PLAYERS)
     {
-        std::println("{} {:.2f} {:.2f} {:.6f}", id, system.GetRating(id), system.GetDeviation(id),
-                     system.GetVolatility(id));
+        std::println("{} {:.2f} {:.2f} {:.6f}", id, system.getRating(id), system.getDeviation(id),
+                     system.getVolatility(id));
     }
 }
 } // namespace
@@ -60,24 +60,24 @@ int main()
 
     for(const int id : PLAYERS)
     {
-        system.CreatePlayer(id);
+        system.createPlayer(id);
     }
-    PrintPlayers(system);
+    printPlayers(system);
 
     // round 1
-    system.AddGame(1, 2, glicko::GameResult::Player1);
-    system.AddGame(3, 4, glicko::GameResult::Player2);
-    system.ComputeRatings();
+    system.addGame(1, 2, glicko::GameResult::Player1);
+    system.addGame(3, 4, glicko::GameResult::Player2);
+    system.computeRatings();
 
     // round 2
-    system.AddGame(1, 3, glicko::GameResult::Player1);
-    system.AddGame(2, 4, glicko::GameResult::Player2);
-    system.ComputeRatings();
+    system.addGame(1, 3, glicko::GameResult::Player1);
+    system.addGame(2, 4, glicko::GameResult::Player2);
+    system.computeRatings();
 
     // round 3
-    system.AddGame(1, 4, glicko::GameResult::Player1);
-    system.AddGame(2, 3, glicko::GameResult::Player2);
-    system.ComputeRatings();
+    system.addGame(1, 4, glicko::GameResult::Player1);
+    system.addGame(2, 3, glicko::GameResult::Player2);
+    system.computeRatings();
 
-    PrintPlayers(system);
+    printPlayers(system);
 }
