@@ -1,6 +1,6 @@
 /******************************************************************************//**
  * @file
- * @brief Main routine
+ * @brief Demo program: four players, three rounds of games.
  *
  * @copyright Copyright (C) by Doru Julian Bugariu
  * julian@bugariu.eu
@@ -24,48 +24,60 @@
  *********************************************************************************/
 
 #include "glicko.h"
-#include <iostream>
 
-int main(int /*argc*/, char */*argv*/[])
+#include <array>
+#include <print>
+
+namespace
 {
-    glicko::Glicko<int> glicko{0.06, 0.5};
+constexpr double DEFAULT_VOLATILITY = 0.06;         ///< Volatility of new players, as suggested by Glickman.
+constexpr double TAU = 0.5;                         ///< System constant tau, as in Glickman's example.
+constexpr std::array PLAYERS{1, 2, 3, 4};           ///< IDs of the demo players.
 
-    // add some players
-//    glicko.CreatePlayer(1, 1500, 200, 0.06);
-//    glicko.CreatePlayer(2, 1400, 30, 0.06);
-//    glicko.CreatePlayer(3, 1550, 100, 0.06);
-//    glicko.CreatePlayer(4, 1700, 300, 0.06);
-    glicko.CreatePlayer(1);
-    glicko.CreatePlayer(2);
-    glicko.CreatePlayer(3);
-    glicko.CreatePlayer(4);
+/**
+ * @brief Print ID, rating, deviation and volatility of every demo player.
+ *
+ * @param[in]   system  The rating system.
+ */
+void PrintPlayers(const glicko::Glicko<int> &system)
+{
+    for(const int id : PLAYERS)
+    {
+        std::println("{} {:.2f} {:.2f} {:.6f}", id, system.GetRating(id), system.GetDeviation(id),
+                     system.GetVolatility(id));
+    }
+}
+} // namespace
 
+/**
+ * @brief Run the demo: create four players, play three rounds, print the ratings before and after.
+ *
+ * @return 0.
+ */
+int main()
+{
+    glicko::Glicko<int> system{DEFAULT_VOLATILITY, TAU};
 
-    std::cout << 1 << " " << glicko.GetRating(1) << " " << glicko.GetDeviation(1) << " " << glicko.GetVolatility(1) << std::endl;
-    std::cout << 2 << " " << glicko.GetRating(2) << " " << glicko.GetDeviation(2) << " " << glicko.GetVolatility(2) << std::endl;
-    std::cout << 3 << " " << glicko.GetRating(3) << " " << glicko.GetDeviation(3) << " " << glicko.GetVolatility(3) << std::endl;
-    std::cout << 4 << " " << glicko.GetRating(4) << " " << glicko.GetDeviation(4) << " " << glicko.GetVolatility(4) << std::endl;
+    for(const int id : PLAYERS)
+    {
+        system.CreatePlayer(id);
+    }
+    PrintPlayers(system);
 
+    // round 1
+    system.AddGame(1, 2, glicko::GameResult::Player1);
+    system.AddGame(3, 4, glicko::GameResult::Player2);
+    system.ComputeRatings();
 
-    // add games
-    glicko.AddGame(1, 2, glicko::GameResult::Player1);
-    glicko.AddGame(3, 4, glicko::GameResult::Player2);
+    // round 2
+    system.AddGame(1, 3, glicko::GameResult::Player1);
+    system.AddGame(2, 4, glicko::GameResult::Player2);
+    system.ComputeRatings();
 
-    // compute ratings
-    glicko.ComputeRatings();
+    // round 3
+    system.AddGame(1, 4, glicko::GameResult::Player1);
+    system.AddGame(2, 3, glicko::GameResult::Player2);
+    system.ComputeRatings();
 
-    // new round
-    glicko.AddGame(1, 3, glicko::GameResult::Player1);
-    glicko.AddGame(2, 4, glicko::GameResult::Player2);
-    glicko.ComputeRatings();
-
-    // new round
-    glicko.AddGame(1, 4, glicko::GameResult::Player1);
-    glicko.AddGame(2, 3, glicko::GameResult::Player2);
-    glicko.ComputeRatings();
-
-    std::cout << 1 << " " << glicko.GetRating(1) << " " << glicko.GetDeviation(1) << " " << glicko.GetVolatility(1) << std::endl;
-    std::cout << 2 << " " << glicko.GetRating(2) << " " << glicko.GetDeviation(2) << " " << glicko.GetVolatility(2) << std::endl;
-    std::cout << 3 << " " << glicko.GetRating(3) << " " << glicko.GetDeviation(3) << " " << glicko.GetVolatility(3) << std::endl;
-    std::cout << 4 << " " << glicko.GetRating(4) << " " << glicko.GetDeviation(4) << " " << glicko.GetVolatility(4) << std::endl;
+    PrintPlayers(system);
 }

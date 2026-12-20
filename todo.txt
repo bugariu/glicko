@@ -1,3 +1,2 @@
-- finish documentation
 - add team playing
 - add some unit tests?
