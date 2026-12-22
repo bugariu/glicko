@@ -1,1 +1,3 @@
 - add team playing
+- add license file with the full GPL text (GPL-2.0-or-later)
+- replace the long license block in the file headers by the short SPDX form (as in HAI)
