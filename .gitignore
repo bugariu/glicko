@@ -1,0 +1,5 @@
+# build directory
+/build/
+
+# Qt Creator user settings
+CMakeLists.txt.user*

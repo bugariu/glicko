@@ -3,7 +3,7 @@
 
 /**
  * @file
- * @brief Demo program: four players, three rounds of games.
+ * @brief Demo program: four players, three rounds of games and one round of team games.
  */
 
 #include "glicko.h"
@@ -33,7 +33,7 @@ void printPlayers(const glicko::Glicko<int> &system)
 } // namespace
 
 /**
- * @brief Run the demo: create four players, play three rounds, print the ratings before and after.
+ * @brief Run the demo: create four players, play three rounds and a team round, print the ratings before and after.
  *
  * @return 0.
  */
@@ -60,6 +60,10 @@ int main()
     // round 3
     system.addGame(1, 4, glicko::GameResult::Player1);
     system.addGame(2, 3, glicko::GameResult::Player2);
+    system.computeRatings();
+
+    // round 4: the best and the worst player against the other two
+    system.addTeamGame({1, 2}, {3, 4}, glicko::GameResult::Player2);
     system.computeRatings();
 
     printPlayers(system);

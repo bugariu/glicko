@@ -24,12 +24,41 @@ system.computeRatings();                // ends the rating period
 double rating = system.getRating(1);
 ```
 
+Team games take two lists of players; the teams may differ in size:
+
+```cpp
+system.addTeamGame({1, 2}, {3, 4, 5}, glicko::GameResult::Player1);  // team 1 wins
+```
+
+Glicko-2 itself only knows games between two players. Team games are an
+extension of this library, not part of Glickman's paper. It follows the idea of
+Hua and Weng [4] to rate the team first and to share the result among its
+players, but keeps the volatility of Glicko-2:
+
+- The strength of a team is the average rating of its players; the larger team
+  has no advantage.
+- In a team of n players, each one contributes 1/n to the strength. The
+  expected score includes the team mates, so a win beside strong partners
+  counts less.
+- The rating deviations of the opponents and of the team mates make a result
+  count less.
+- Teams of one player give the same result as a game between two players.
+
+The results of a team do not show who contributed what: players who are only
+ever seen together cannot be told apart, so the weaker ones are rated too
+high. In simulations with known player strengths and changing teams the
+ratings came out right. If the strengths of the players add up in the real
+game instead of averaging, the order of the players was still right, but the
+differences between them came out two to three times too large and the rating
+deviation too small.
+
 The player ID type is a template parameter: any copyable type with
 `operator<` and `operator==` (e.g. `int`, `std::string`).
 
 Errors throw `glicko::GlickoException`: a duplicate or unknown player, a
-game of a player against itself, a tau or volatility not greater than 0, or
-a negative rating deviation.
+game of a player against itself, an empty team, a player who occurs more than
+once in a team game, a tau or volatility not greater than 0, or a negative
+rating deviation.
 
 Glickman calls a tau between 0.3 and 1.2 reasonable [2]. With a large tau and
 very improbable results, the algorithm itself can drive a player's
@@ -83,6 +112,8 @@ branch, merged into `master` by pull request, and the branch is deleted
 afterwards. Releases are tagged on `master` with the version number
 (e.g. `0.3.2`).
 
+Open points are tracked as [issues on GitHub](https://github.com/bugariu/glicko/issues).
+
 References
 ----------
 1. Mark E. Glickman: *Welcome to Glicko ratings* (web page).
@@ -92,6 +123,9 @@ References
 3. Aram Ebtekar, Paul Liu: *An Elo-like System for Massive Multiplayer
    Competitions*. arXiv:2101.00400, 2021, sections 1 and 5.1.
    <https://arxiv.org/abs/2101.00400>
+4. Robert Hsuan-Fu Hua, Ruby Chiu-Hsing Weng: *A general Bayesian two-stage
+   rating system for inferring teams and individuals from paired comparisons*.
+   arXiv:2612.04891, 2026, section 3. <https://arxiv.org/abs/2612.04891>
 
 License
 -------

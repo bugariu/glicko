@@ -19,10 +19,12 @@
 #include <cmath>
 #include <map>
 #include <numbers>
+#include <set>
 #include <source_location>
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 /**
@@ -98,9 +100,9 @@ private:
  */
 enum class GameResult
 {
-    Player1,    ///< Player 1 has won.
+    Player1,    ///< Player 1 (or team 1) has won.
     Draw,       ///< Draw.
-    Player2     ///< Player 2 has won.
+    Player2     ///< Player 2 (or team 2) has won.
 };
 
 /**
@@ -127,8 +129,13 @@ enum class GameResult
 template <typename IDTYPE> class Glicko
 {
 private:
+    /// IDs of the players of one team.
+    using Team = std::vector<IDTYPE>;
+
     /**
      * @brief One game of the current rating period.
+     *
+     * A game between two players is a game between two teams of one player.
      */
     class Game
     {
@@ -136,35 +143,35 @@ private:
         /**
          * @brief Construct a game.
          *
-         * @param[in]   player1ID   ID of player 1.
-         * @param[in]   player2ID   ID of player 2.
-         * @param[in]   result      Game result.
+         * @param[in]   team1   IDs of the players of team 1.
+         * @param[in]   team2   IDs of the players of team 2.
+         * @param[in]   result  Game result.
          */
-        Game(const IDTYPE &player1ID, const IDTYPE &player2ID, GameResult result):
-            m_Player1{player1ID},
-            m_Player2{player2ID},
+        Game(Team team1, Team team2, GameResult result):
+            m_Team1{std::move(team1)},
+            m_Team2{std::move(team2)},
             m_Result{result}
         {
         }
 
         /**
-         * @brief Get the ID of player 1.
+         * @brief Get team 1.
          *
-         * @return ID of player 1.
+         * @return IDs of the players of team 1.
          */
-        [[nodiscard]] const IDTYPE &getPlayer1ID() const
+        [[nodiscard]] const Team &getTeam1() const
         {
-            return m_Player1;
+            return m_Team1;
         }
 
         /**
-         * @brief Get the ID of player 2.
+         * @brief Get team 2.
          *
-         * @return ID of player 2.
+         * @return IDs of the players of team 2.
          */
-        [[nodiscard]] const IDTYPE &getPlayer2ID() const
+        [[nodiscard]] const Team &getTeam2() const
         {
-            return m_Player2;
+            return m_Team2;
         }
 
         /**
@@ -178,8 +185,8 @@ private:
         }
 
     private:
-        IDTYPE      m_Player1;  ///< ID of player 1.
-        IDTYPE      m_Player2;  ///< ID of player 2.
+        Team        m_Team1;    ///< IDs of the players of team 1.
+        Team        m_Team2;    ///< IDs of the players of team 2.
         GameResult  m_Result;   ///< Game result.
     };
 
@@ -188,9 +195,19 @@ private:
      */
     struct GameHelper
     {
-        double  g;      ///< g(phi_j): weight of the game from the opponent's rating deviation.
+        double  g;      ///< g(phi_j): weight of the game from the opponent's rating deviation; in a team game times the player's share.
         double  E;      ///< E(mu, mu_j, phi_j): expected score against the opponent.
         double  s;      ///< s_j: actual score against the opponent (1, 0.5 or 0).
+    };
+
+    /**
+     * @brief Values of one team, as used by the update step.
+     */
+    struct TeamHelper
+    {
+        int     size = 0;       ///< Number of players that exist.
+        double  rating = 0;     ///< Average rating of these players (Glicko-2 scale).
+        double  variance = 0;   ///< Variance of the average, from the rating deviations (Glicko-2 scale).
     };
 
     /**
@@ -408,7 +425,8 @@ public:
      * @brief Remove a player.
      *
      * Games of the current rating period against this player are ignored by
-     * the next computeRatings().
+     * the next computeRatings(); a team game still counts for the remaining
+     * players, as if this player had not played.
      * @param[in]   playerID    ID of the player.
      * @throws glicko::GlickoException if no player with this ID exists.
      */
@@ -469,7 +487,40 @@ public:
         {
             throw GlickoException{"Both players of a game must differ."};
         }
-        m_Games.emplace_back(playerID1, playerID2, result);
+        m_Games.emplace_back(Team{playerID1}, Team{playerID2}, result);
+    }
+
+    /**
+     * @brief Add a game between two teams to the current rating period.
+     *
+     * The strength of a team is the average rating of its players; the larger
+     * team has no advantage. A player of a team of n players contributes 1/n
+     * to it, so the result changes the own rating less the larger the team is.
+     * The rating deviations of all other players, team mates included, make
+     * the result count less. Teams of one player give the same result as
+     * addGame(). This is an extension of Glicko-2, see README.md.
+     *
+     * The players are not checked for existence here: computeRatings() treats
+     * unknown players as if they had not played, and ignores a game against a
+     * team of only unknown players.
+     * @param[in]   team1   IDs of the players of team 1.
+     * @param[in]   team2   IDs of the players of team 2; may differ in size from team 1.
+     * @param[in]   result  Game result.
+     * @throws glicko::GlickoException if a team is empty or if a player occurs more than once.
+     */
+    void addTeamGame(const std::vector<IDTYPE> &team1, const std::vector<IDTYPE> &team2, GameResult result)
+    {
+        if(team1.empty() || team2.empty())
+        {
+            throw GlickoException{"A team must have at least one player."};
+        }
+        std::set<IDTYPE> players{team1.begin(), team1.end()};
+        players.insert(team2.begin(), team2.end());
+        if(players.size() != team1.size() + team2.size())
+        {
+            throw GlickoException{"All players of a game must differ."};
+        }
+        m_Games.emplace_back(team1, team2, result);
     }
 
     /**
@@ -492,7 +543,7 @@ public:
         {
             const double phi = player.getDeviation();
             const double sigma = player.getVolatility();
-            const std::vector<GameHelper> playedGames = createGameHelperList(playerID, player.getRating());
+            const std::vector<GameHelper> playedGames = createGameHelperList(playerID, phi);
             if(playedGames.empty())
             {
                 // no games: only the deviation grows
@@ -599,7 +650,7 @@ private:
      * @brief Get the score of a game for one player.
      *
      * @param[in]   result      Game result.
-     * @param[in]   isPlayer1   Whether the player was player 1 of the game.
+     * @param[in]   isPlayer1   Whether the player was player 1 (or in team 1) of the game.
      * @return                  config::SCORE_WIN, config::SCORE_DRAW or config::SCORE_LOSS.
      */
     [[nodiscard]] static double score(GameResult result, bool isPlayer1)
@@ -613,34 +664,67 @@ private:
     }
 
     /**
+     * @brief Compute the strength of a team.
+     *
+     * Players that do not exist (any more) are left out.
+     * @param[in]   team    IDs of the players.
+     * @return              Values of the team; size 0 if none of the players exists.
+     */
+    [[nodiscard]] TeamHelper createTeamHelper(const Team &team) const
+    {
+        TeamHelper result;
+        for(const IDTYPE &playerID : team)
+        {
+            const auto it = m_Players.find(playerID);
+            if(it != m_Players.end())
+            {
+                const double phi = it->second.getDeviation();
+                result.rating += it->second.getRating();
+                result.variance += phi * phi;
+                ++result.size;
+            }
+        }
+        if(result.size > 0)
+        {
+            result.rating /= result.size;
+            result.variance /= static_cast<double>(result.size) * result.size;
+        }
+        return result;
+    }
+
+    /**
      * @brief Collect the games of one player for the update step.
      *
-     * Games against players that do not exist (any more) are skipped.
-     * @param[in]   playerID        ID of the player.
-     * @param[in]   playerRating    Current rating of the player (Glicko-2 scale).
+     * In a team game the player only knows the own share of the team rating;
+     * the deviations of the team mates add to those of the opponents. Games
+     * without any existing opponent are skipped.
+     * @param[in]   playerID        ID of the player; the player must exist.
+     * @param[in]   playerDeviation Current rating deviation of the player (Glicko-2 scale).
      * @return                      One entry per game of the player in the current rating period.
      */
-    [[nodiscard]] std::vector<GameHelper> createGameHelperList(const IDTYPE &playerID, double playerRating) const
+    [[nodiscard]] std::vector<GameHelper> createGameHelperList(const IDTYPE &playerID, double playerDeviation) const
     {
         std::vector<GameHelper> result;
         for(const auto &game : m_Games)
         {
-            const bool isPlayer1 = (game.getPlayer1ID() == playerID);
-            if(!isPlayer1 && !(game.getPlayer2ID() == playerID))
+            const bool isPlayer1 = std::ranges::contains(game.getTeam1(), playerID);
+            if(!isPlayer1 && !std::ranges::contains(game.getTeam2(), playerID))
             {
                 continue;
             }
-            const auto it = m_Players.find(isPlayer1 ? game.getPlayer2ID() : game.getPlayer1ID());
-            if(it == m_Players.end())
+            const TeamHelper opponents = createTeamHelper(isPlayer1 ? game.getTeam2() : game.getTeam1());
+            if(opponents.size == 0)
             {
                 continue;
             }
+            const TeamHelper ownTeam = createTeamHelper(isPlayer1 ? game.getTeam1() : game.getTeam2());
+            const double share = 1.0 / ownTeam.size;
+            const double matesVariance = ownTeam.variance - share * share * playerDeviation * playerDeviation;
             // step 3: g(phi_j) and E(mu, mu_j, phi_j)
-            const double mu = it->second.getRating();
-            const double phi = it->second.getDeviation();
-            const double g = 1 / std::sqrt(1 + 3 * phi * phi / (std::numbers::pi * std::numbers::pi));
-            const double E = 1 / (1 + std::exp(-g * (playerRating - mu)));
-            result.push_back({g, E, score(game.getResult(), isPlayer1)});
+            const double variance = opponents.variance + matesVariance;
+            const double g = 1 / std::sqrt(1 + 3 * variance / (std::numbers::pi * std::numbers::pi));
+            const double E = 1 / (1 + std::exp(-g * (ownTeam.rating - opponents.rating)));
+            result.push_back({share * g, E, score(game.getResult(), isPlayer1)});
         }
         return result;
     }
