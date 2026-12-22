@@ -2,8 +2,8 @@ cmake_minimum_required(VERSION 3.28...4.2)
 
 project(
     glicko
-    VERSION 0.4.0
-    DESCRIPTION "Header-only implementation of the Glicko-2 rating system"
+    VERSION 0.5.0
+    DESCRIPTION "Header-only C++23 implementation of the Glicko-2 rating system, with team games"
     LANGUAGES CXX)
 
 # strict standard, no GNU extensions
