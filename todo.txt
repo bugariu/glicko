@@ -1,6 +1,1 @@
 - add team playing
-- add unit tests (CTest target), covering:
-  - Glickman's paper example: 1464.05 / 151.52 / 0.059996
-  - every GlickoException path, including invalid tau, volatility and deviation
-  - computeRatings() rollback when results are not finite (ratings unchanged, games kept)
-  - fixed-seed random tournaments as regression check

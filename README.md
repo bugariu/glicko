@@ -54,7 +54,10 @@ Building
 cmake -S . -B build -G Ninja
 cmake --build build
 ./build/glicko_demo
+ctest --test-dir build --output-on-failure
 ```
+
+`ctest` runs the unit tests in `test/`; they need no test framework.
 
 Compiler warnings break the build; pass `--compile-no-warning-as-error` to
 `cmake` to turn that off.
