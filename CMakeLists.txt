@@ -40,7 +40,7 @@ target_sources(
               glicko.h
               ${CMAKE_CURRENT_BINARY_DIR}/glicko_version.h)
 
-# demo and documentation only when glicko is built on its own, not as a subproject
+# demo, tests and documentation only when glicko is built on its own, not as a subproject
 if(NOT PROJECT_IS_TOP_LEVEL)
     return()
 endif()
@@ -51,6 +51,10 @@ target_link_libraries(glicko_demo PRIVATE glicko::glicko)
 target_compile_options(glicko_demo PRIVATE $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra -pedantic>)
 # warnings break the build; override with "cmake --compile-no-warning-as-error"
 set_target_properties(glicko_demo PROPERTIES COMPILE_WARNING_AS_ERROR ON)
+
+# unit tests: "ctest --test-dir <dir>"
+enable_testing()
+add_subdirectory(test)
 
 # API documentation: "cmake --build <dir> --target doc", output in <dir>/html
 find_package(Doxygen OPTIONAL_COMPONENTS dot)
