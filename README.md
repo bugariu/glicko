@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="logo/glicko-dark.svg">
+  <img src="logo/glicko-light.svg" alt="glicko logo" width="360">
+</picture>
+
 glicko
 ======
 
